@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Make a Wish — Analog Birthday Photobooth</title>
+<meta name="description" content="Four black-and-white birthday portraits in an old-fashioned photo booth.">
+<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script defer src="script.js"></script>
+</head>
+<body>
+<main class="scene">
+  <section class="booth" aria-label="Make a Wish photobooth">
+    <header class="booth-header">
+      <div class="wordmark"><span>Make a wish.</span><small>PHOTO BOOTH</small></div>
+      <button id="share" class="metal-button share-button">Share booth ↗</button>
+    </header>
+    <div class="machine">
+      <section class="camera-area" aria-label="Camera">
+        <div class="camera-housing">
+          <div class="camera-top"><span><i id="liveDot"></i> <span id="cameraLabel">STANDBY</span></span><div class="filter-switch" role="group" aria-label="Camera filter">
+              <button class="filter-choice active" data-filter="mono" aria-pressed="true">B&W</button>
+              <button class="filter-choice" data-filter="original" aria-pressed="false">Original</button>
+            </div></div>
+          <div class="viewfinder" id="viewfinder">
+            <video id="video" playsinline muted autoplay aria-label="Live camera preview"></video>
+            <div class="grain"></div>
+            <div class="guide"><b></b><b></b><b></b><b></b></div>
+            <div class="standby" id="standby">
+              <span class="lens" aria-hidden="true"><span></span></span>
+              <h1>Look this way.</h1>
+              <p>Four photos. Three seconds between each.</p>
+            </div>
+            <div id="countdown" class="countdown" aria-live="polite"></div>
+            <div id="flash" class="flash"></div>
+            <div class="view-caption"><span id="frameCounter">00 / 04</span></div>
+          </div>
+          <div class="camera-controls">
+            <div class="progress" id="progress" aria-label="Four photo slots"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+            <button id="start" class="shutter"><span class="shutter-dot"></span> Enable camera</button>
+            <button id="reset" class="reset" disabled>Retake ↻</button>
+          </div>
+        </div>
+        <p id="status" class="status" role="status">Your photos stay on your device.</p>
+        <button type="button" id="uploadTrigger" class="upload-button">Upload 4 photos instead</button>
+        <input type="file" id="upload" multiple accept="image/*" hidden>
+      </section>
+      <section class="printer" aria-label="Photo delivery">
+        <div class="metal-plate"><i class="screw left"></i><i class="screw right"></i><span>PHOTOS</span><span>DELIVERED HERE</span><b aria-hidden="true">↓</b></div>
+        <div class="printer-trim">
+          <div class="tray">
+            <div class="print-slot"></div>
+            <canvas id="print" width="600" height="2400" aria-label="Your printed photo strip"></canvas>
+            <p class="tray-message" id="trayMessage">Your photos<br>will appear here.</p>
+          </div>
+        </div>
+        <button class="metal-button customize-button" id="openEditor" disabled>Customize & save</button>
+      </section>
+    </div>
+    <footer class="booth-footer"><span>MAKE A WISH • BIRTHDAY EDITION</span><span>4 EXPOSURES</span></footer>
+  </section>
+</main>
+<canvas id="strip" width="600" height="2400" hidden></canvas>
+<dialog id="editor" aria-labelledby="editorTitle">
+  <div class="editor-header"><h2 id="editorTitle">Make it yours.</h2><button id="closeEditor" class="close" aria-label="Close customization">×</button></div>
+  <div class="editor-layout">
+    <div class="editor-preview"><canvas id="output" width="600" height="2400" aria-label="Preview of the selected image size and background"></canvas></div>
+    <div class="customize">
+      <label>Photo filter</label>
+      <div class="editor-filters">
+        <button class="filter-choice active" data-filter="mono" aria-pressed="true">Black & white</button>
+        <button class="filter-choice" data-filter="original" aria-pressed="false">Original color</button>
+      </div>
+      <label>Film border</label>
+      <div class="styles">
+        <button class="style active" data-theme="noir" aria-pressed="true">Noir</button>
+        <button class="style" data-theme="ivory" aria-pressed="false">Ivory</button>
+        <button class="style" data-theme="cherry" aria-pressed="false">Burgundy</button>
+      </div>
+      <label for="birthdayName">Message <span>optional</span></label>
+      <input id="birthdayName" maxlength="30" placeholder="Happy birthday!" autocomplete="off">
+      <label>Canvas size</label>
+      <div class="formats">
+        <button class="format active" data-format="strip" aria-pressed="true">Original</button>
+        <button class="format" data-format="portrait" aria-pressed="false">9:16</button>
+        <button class="format" data-format="landscape" aria-pressed="false">16:9</button>
+        <button class="format" data-format="square" aria-pressed="false">1:1</button>
+        <button class="format" data-format="post" aria-pressed="false">4:5</button>
+        <button class="format" data-format="wallpaper" aria-pressed="false">Phone</button>
+      </div>
+      <div id="backgroundOptions" hidden>
+        <label for="backgroundColor">Background color</label>
+        <div class="color-row">
+          <button class="bg-choice active" data-bg="#e9e0d2" aria-label="Cream" aria-pressed="true" style="--swatch:#e9e0d2"></button>
+          <button class="bg-choice" data-bg="#553034" aria-label="Wine red" aria-pressed="false" style="--swatch:#553034"></button>
+          <button class="bg-choice" data-bg="#232322" aria-label="Charcoal" aria-pressed="false" style="--swatch:#232322"></button>
+          <button class="bg-choice" data-bg="#b7a1a1" aria-label="Dusty rose" aria-pressed="false" style="--swatch:#b7a1a1"></button>
+          <input id="backgroundColor" type="color" value="#e9e0d2" aria-label="Custom background color">
+        </div>
+        <label>Pattern</label>
+        <div class="patterns">
+          <button class="pattern active" data-pattern="plain" aria-pressed="true">Solid</button>
+          <button class="pattern" data-pattern="dots" aria-pressed="false">Polka dots</button>
+          <button class="pattern" data-pattern="stripes" aria-pressed="false">Stripes</button>
+          <button class="pattern" data-pattern="grid" aria-pressed="false">Gingham</button>
+        </div>
+        <div id="patternSettings" hidden>
+          <label for="patternColor">Pattern color</label><input id="patternColor" type="color" value="#6f363a">
+          <label for="patternSize">Pattern size</label><input id="patternSize" type="range" min="25" max="145" value="65">
+        </div>
+        <label for="stripSize">Photo size</label><input id="stripSize" type="range" min="35" max="95" value="78">
+        <label for="stripPosition">Vertical position</label><input id="stripPosition" type="range" min="0" max="100" value="50">
+        <label for="stripHorizontal">Horizontal position</label><input id="stripHorizontal" type="range" min="0" max="100" value="50">
+      </div>
+      <p class="size-note" id="sizeNote">600 × 2400 px · PNG</p>
+      <button id="download" class="download" disabled>Download PNG ↓</button>
+    </div>
+  </div>
+</dialog>
+</body>
+</html>
